@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CSV Viewer</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}body{background:#f8fafc;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}.card{background:white;padding:20px;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.1);width:100%;max-width:500px}h2{text-align:center;margin-bottom:10px}input{width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:10px}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}th{cursor:pointer;user-select:none;background:#f1f5f9}th:hover{background:#e2e8f0}</style></head><body>
+<div class="card"><h2>📊 CSV Viewer</h2><input id="csv" placeholder="CSV yopishtiring (Ism,Yosh,Shahar)" oninput="parse()"><table id="tbl"></table></div>
+<script>
+let data=[],sortCol=null,asc=true;function parse(){
+const t=document.getElementById('csv').value.trim();if(!t)return;
+const rows=t.split('\n').map(l=>l.split(',').map(s=>s.trim()));data=rows.slice(1);render(rows[0])}
+function render(headers){
+const q=document.getElementById('csv').value.toLowerCase().split('\n')[0]?.split(',')||[];
+const filter=q.map(h=>h.toLowerCase()).join(' ');
+let html=`<tr>${headers.map((h,i)=>`<th onclick="sort(${i},'${h}')">${h} ${sortCol===i?(asc?'↑':'↓'):''}</th>`).join('')}</tr>`;
+let filtered=data.filter(r=>filter?r.join(' ').toLowerCase().includes(filter):true);
+if(sortCol!==null)filtered.sort((a,b)=>asc?a[sortCol].localeCompare(b[sortCol]):b[sortCol].localeCompare(a[sortCol]));
+html+=filtered.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+document.getElementById('tbl').innerHTML=html}
+function sort(i,h){if(sortCol===i)asc=!asc;else{sortCol=i;asc=true}parse()}
+</script></body></html>
